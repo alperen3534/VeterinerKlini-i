@@ -25,6 +25,39 @@ using (var scope = app.Services.CreateScope())
         .GetRequiredService<RoleManager<IdentityRole>>();
 
     await RoleSeeder.SeedRolesAsync(roleManager);
+
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<IdentityUser>>();
+
+    var adminEmail = builder.Configuration["Admin:Email"];
+    var adminPassword = builder.Configuration["Admin:Password"];
+
+    if (app.Environment.IsDevelopment() &&
+        !string.IsNullOrWhiteSpace(adminEmail) &&
+        !string.IsNullOrWhiteSpace(adminPassword))
+    {
+        var admin = await userManager.FindByEmailAsync(adminEmail);
+
+        if (admin == null)
+        {
+            admin = new IdentityUser
+            {
+                UserName = adminEmail,
+                Email = adminEmail,
+                EmailConfirmed = true
+            };
+
+            var result = await userManager.CreateAsync(admin, adminPassword);
+
+            if (!result.Succeeded)
+                throw new InvalidOperationException("Admin olusturulamadi.");
+
+            var roleResult = await userManager.AddToRoleAsync(admin, "Admin");
+
+            if (!roleResult.Succeeded)
+                throw new InvalidOperationException("Admin rolu atanamadi.");
+        }
+    }
 }
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -50,3 +83,4 @@ app.MapControllerRoute(
 
 
 app.Run();
+

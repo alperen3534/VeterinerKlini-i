@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -30,6 +30,14 @@
                     <ul class="navbar-nav">
     @if (User.Identity?.IsAuthenticated == true)
     {
+        @if (User.IsInRole("Admin"))
+        {
+            <li class="nav-item">
+                <a class="nav-link" asp-controller="Admin"
+                   asp-action="Index">Yonetim Paneli</a>
+            </li>
+        }
+
         <li class="nav-item">
             <span class="nav-link">
                 @User.Identity.Name
@@ -80,3 +88,4 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+

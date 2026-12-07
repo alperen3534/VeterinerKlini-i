@@ -1,0 +1,60 @@
+@model IEnumerable<VeterinerKlinigi.Models.Hizmet>
+
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<h2>Hizmet Yönetimi</h2>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<a asp-action="Create" class="btn btn-success mb-3">
+    Yeni Hizmet Ekle
+</a>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Hizmet Adı</th>
+                <th>Süre (dk)</th>
+                <th>Ücret (TL)</th>
+                <th>Açıklama</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hizmet in Model)
+            {
+                <tr>
+                    <td>@hizmet.Ad</td>
+                    <td>@hizmet.SureDakika</td>
+                    <td>@hizmet.Ucret.ToString("N2")</td>
+                    <td>@hizmet.Aciklama</td>
+                    <td>
+                        <a asp-action="Edit"
+                           asp-route-id="@hizmet.Id"
+                           class="btn btn-warning btn-sm">
+                            Düzenle
+                        </a>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@hizmet.Id"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Hizmet silinsin mi?');">
+                            <button class="btn btn-danger btn-sm"
+                                    type="submit">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-controller="Admin" asp-action="Index"
+   class="btn btn-secondary">Yönetim Paneline Dön</a>

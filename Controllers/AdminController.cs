@@ -8,6 +8,6 @@ public class AdminController : Controller
 {
     public IActionResult Index()
     {
-        return Content("Admin Paneli");
+        return View();
     }
 }
