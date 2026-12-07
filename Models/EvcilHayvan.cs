@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+
 using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinigi.Models;
@@ -23,5 +25,8 @@ public class EvcilHayvan
     [StringLength(20)]
     public string Cinsiyet { get; set; } = string.Empty;
 
-    public string SahipId { get; set; } = string.Empty;
+   [Required]
+public string SahipId { get; set; } = string.Empty;
+
+public IdentityUser Sahip { get; set; } = null!;
 }

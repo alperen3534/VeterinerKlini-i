@@ -27,6 +27,38 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
+                    <ul class="navbar-nav">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <li class="nav-item">
+            <span class="nav-link">
+                @User.Identity.Name
+            </span>
+        </li>
+
+        <li class="nav-item">
+            <form asp-controller="Account"
+                  asp-action="Logout" method="post">
+                <button type="submit"
+                        class="btn btn-outline-danger">
+                    Çıkış Yap
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Account"
+               asp-action="Register">Kayıt Ol</a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Account"
+               asp-action="Login">Giriş Yap</a>
+        </li>
+    }
+</ul>
                 </div>
             </div>
         </nav>

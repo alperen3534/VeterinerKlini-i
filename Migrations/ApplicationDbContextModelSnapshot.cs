@@ -274,6 +274,8 @@ namespace VeterinerKlinigi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SahipId");
+
                     b.ToTable("EvcilHayvanlar");
                 });
 
@@ -473,6 +475,17 @@ namespace VeterinerKlinigi.Migrations
                         .IsRequired();
 
                     b.Navigation("EvcilHayvan");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Models.EvcilHayvan", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Sahip")
+                        .WithMany()
+                        .HasForeignKey("SahipId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sahip");
                 });
 
             modelBuilder.Entity("VeterinerKlinigi.Models.MuayeneKaydi", b =>
