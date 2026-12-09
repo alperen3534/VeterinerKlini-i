@@ -1,0 +1,55 @@
+@model VeterinerKlinigi.Models.Veteriner
+
+@{
+    var action = Model.Id == 0 ? "Create" : "Edit";
+    ViewData["Title"] = Model.Id == 0
+        ? "Veteriner Ekle" : "Veteriner Düzenle";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="@action" asp-route-id="@Model.Id" method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Ad">Ad</label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Soyad">Soyad</label>
+        <input asp-for="Soyad" class="form-control" />
+        <span asp-validation-for="Soyad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Uzmanlik">Uzmanlık Alanı</label>
+        <input asp-for="Uzmanlik" class="form-control" />
+        <span asp-validation-for="Uzmanlik" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Telefon">Telefon</label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email">E-posta</label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -415,6 +415,47 @@ namespace VeterinerKlinigi.Migrations
                     b.ToTable("Veterinerler");
                 });
 
+            modelBuilder.Entity("VeterinerKlinigi.Models.VeterinerHizmet", b =>
+                {
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("VeterinerId", "HizmetId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.ToTable("VeterinerHizmetleri");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Models.VeterinerMusaitlik", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("BaslangicSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("BitisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeterinerId", "Gun")
+                        .IsUnique();
+
+                    b.ToTable("VeterinerMusaitlikleri");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -530,6 +571,36 @@ namespace VeterinerKlinigi.Migrations
                     b.Navigation("EvcilHayvan");
 
                     b.Navigation("Hizmet");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Models.VeterinerHizmet", b =>
+                {
+                    b.HasOne("VeterinerKlinigi.Models.Hizmet", "Hizmet")
+                        .WithMany()
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinigi.Models.Veteriner", "Veteriner")
+                        .WithMany()
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hizmet");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Models.VeterinerMusaitlik", b =>
+                {
+                    b.HasOne("VeterinerKlinigi.Models.Veteriner", "Veteriner")
+                        .WithMany()
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Veteriner");
                 });

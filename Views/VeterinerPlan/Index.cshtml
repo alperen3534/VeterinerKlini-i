@@ -1,0 +1,120 @@
+@model VeterinerKlinigi.Models.Veteriner
+
+@{
+    ViewData["Title"] = "Veteriner Planlama";
+
+    var hizmetler = (List<VeterinerKlinigi.Models.Hizmet>)ViewBag.Hizmetler;
+    var secili = (List<int>)ViewBag.SeciliHizmetler;
+    var saatler = (List<VeterinerKlinigi.Models.VeterinerMusaitlik>)ViewBag.Musaitlikler;
+
+    string[] gunler = {
+        "Pazar", "Pazartesi", "Salı", "Çarşamba",
+        "Perşembe", "Cuma", "Cumartesi"
+    };
+}
+
+<h2>@Model.Ad @Model.Soyad - Planlama</h2>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="card p-3 mb-4">
+    <h4>Verilen Hizmetler</h4>
+
+    <form asp-action="HizmetKaydet"
+          asp-route-id="@Model.Id" method="post">
+
+        @foreach (var hizmet in hizmetler)
+        {
+            <div class="form-check">
+                <input type="checkbox"
+                       class="form-check-input"
+                       name="hizmetIds"
+                       id="hizmet-@hizmet.Id"
+                       value="@hizmet.Id"
+                       checked="@(secili.Contains(hizmet.Id))" />
+
+                <label for="hizmet-@hizmet.Id"
+                       class="form-check-label">
+                    @hizmet.Ad
+                </label>
+            </div>
+        }
+
+        <button class="btn btn-primary mt-3" type="submit">
+            Hizmetleri Kaydet
+        </button>
+    </form>
+</div>
+
+<div class="card p-3 mb-4">
+    <h4>Çalışma Saatleri</h4>
+
+    <form asp-action="SaatKaydet"
+          asp-route-id="@Model.Id" method="post">
+
+        <div class="mb-3">
+            <label>Gün</label>
+            <select name="gun" class="form-select">
+                @for (int i = 0; i < gunler.Length; i++)
+                {
+                    <option value="@i">@gunler[i]</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>Başlangıç Saati</label>
+            <input type="time" name="baslangic"
+                   class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label>Bitiş Saati</label>
+            <input type="time" name="bitis"
+                   class="form-control" required />
+        </div>
+
+        <button class="btn btn-success" type="submit">
+            Saati Kaydet
+        </button>
+    </form>
+
+    <table class="table mt-4">
+        <thead>
+            <tr>
+                <th>Gün</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var saat in saatler)
+            {
+                <tr>
+                    <td>@gunler[(int)saat.Gun]</td>
+                    <td>@saat.BaslangicSaati.ToString("HH:mm")</td>
+                    <td>@saat.BitisSaati.ToString("HH:mm")</td>
+                    <td>
+                        <form asp-action="SaatSil"
+                              asp-route-id="@Model.Id" method="post">
+                            <input type="hidden" name="kayitId"
+                                   value="@saat.Id" />
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
+                                Sil
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-controller="Veteriner" asp-action="Index"
+   class="btn btn-secondary">Veterinerlere Dön</a>

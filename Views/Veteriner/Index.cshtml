@@ -1,0 +1,66 @@
+@model IEnumerable<VeterinerKlinigi.Models.Veteriner>
+
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<h2>Veteriner Yönetimi</h2>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<a asp-action="Create" class="btn btn-success mb-3">
+    Yeni Veteriner Ekle
+</a>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>Uzmanlık</th>
+                <th>Telefon</th>
+                <th>E-posta</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var veteriner in Model)
+            {
+                <tr>
+                    <td>@veteriner.Ad @veteriner.Soyad</td>
+                    <td>@veteriner.Uzmanlik</td>
+                    <td>@veteriner.Telefon</td>
+                    <td>@veteriner.Email</td>
+                    <td>
+                        <a asp-controller="VeterinerPlan"
+   asp-action="Index"
+   asp-route-id="@veteriner.Id"
+   class="btn btn-info btn-sm">Planlama</a>
+
+<a asp-action="Edit"
+                           asp-route-id="@veteriner.Id"
+                           class="btn btn-warning btn-sm">
+                            Düzenle
+                        </a>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@veteriner.Id"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Veteriner silinsin mi?');">
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<a asp-controller="Admin" asp-action="Index"
+   class="btn btn-secondary">Yönetim Paneline Dön</a>
+
