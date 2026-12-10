@@ -1,0 +1,69 @@
+@model VeterinerKlinigi.Models.EvcilHayvanViewModel
+
+@{
+    var action = Model.Id == 0 ? "Create" : "Edit";
+    ViewData["Title"] = Model.Id == 0
+        ? "Hayvan Ekle" : "Hayvan Düzenle";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="@action" asp-route-id="@Model.Id" method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Ad">Hayvanın Adı</label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Tur">Tür</label>
+        <input asp-for="Tur" class="form-control"
+               placeholder="Kedi, köpek vb." />
+        <span asp-validation-for="Tur" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Irk">Irk</label>
+        <input asp-for="Irk" class="form-control" />
+        <span asp-validation-for="Irk" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DogumTarihi">Doğum Tarihi</label>
+        <input asp-for="DogumTarihi" type="date"
+               class="form-control"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Cinsiyet">Cinsiyet</label>
+        <select asp-for="Cinsiyet" class="form-select">
+            <option value="">Seçiniz</option>
+            <option value="Erkek">Erkek</option>
+            <option value="Dişi">Dişi</option>
+        </select>
+        <span asp-validation-for="Cinsiyet"
+              class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        İptal
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

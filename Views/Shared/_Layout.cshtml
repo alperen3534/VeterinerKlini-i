@@ -28,7 +28,15 @@
                         </li>
                     </ul>
                     <ul class="navbar-nav">
-    @if (User.Identity?.IsAuthenticated == true)
+    @if (User.IsInRole("Uye"))
+{
+    <li class="nav-item">
+        <a class="nav-link"
+           asp-controller="EvcilHayvan"
+           asp-action="Index">Hayvanlarım</a>
+    </li>
+}
+@if (User.Identity?.IsAuthenticated == true)
     {
         @if (User.IsInRole("Admin"))
         {
@@ -88,4 +96,5 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
 
