@@ -1,0 +1,41 @@
+@model VeterinerKlinigi.Models.Veteriner
+
+@{
+    ViewData["Title"] = "Veteriner Hesabı";
+}
+
+<h2>@Model.Ad @Model.Soyad - Hesap Yönetimi</h2>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+
+@if (Model.KullaniciId != null)
+{
+    <p>Bağlı hesap: @Model.Kullanici?.Email</p>
+}
+else
+{
+    <form asp-action="Esle"
+          asp-route-id="@Model.Id" method="post">
+
+        <div class="mb-3">
+            <label>Kullanıcı E-postası</label>
+            <input type="email" name="email"
+                   class="form-control" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Hesabı Eşleştir
+        </button>
+    </form>
+}
+
+<a asp-controller="Veteriner" asp-action="Index"
+   class="btn btn-secondary mt-3">Geri Dön</a>

@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinigi.Models;
 
+[Index(nameof(KullaniciId), IsUnique = true)]
 public class Veteriner
 {
     public int Id { get; set; }
@@ -23,5 +26,9 @@ public class Veteriner
 
     [EmailAddress]
     public string? Email { get; set; }
+
+    public string? KullaniciId { get; set; }
+
+    public IdentityUser? Kullanici { get; set; }
 }
  

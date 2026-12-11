@@ -1,0 +1,42 @@
+@model VeterinerKlinigi.Models.AsiKaydiViewModel
+
+<h2>Aşı Kaydı</h2>
+
+<form asp-action="Kaydet"
+      asp-route-hayvanId="@ViewBag.HayvanId"
+      asp-route-id="@ViewBag.KayitId" method="post">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="AsiAdi">Aşı Adı</label>
+        <input asp-for="AsiAdi" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="UygulamaTarihi">Uygulama Tarihi</label>
+        <input asp-for="UygulamaTarihi" type="date"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SonrakiAsiTarihi">Sonraki Aşı Tarihi</label>
+        <input asp-for="SonrakiAsiTarihi" type="date"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Aciklama">Açıklama</label>
+        <textarea asp-for="Aciklama" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+
+    <a asp-action="Index"
+       asp-route-hayvanId="@ViewBag.HayvanId"
+       class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

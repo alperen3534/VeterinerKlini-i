@@ -1,0 +1,70 @@
+@model IEnumerable<VeterinerKlinigi.Models.MuayeneKaydi>
+
+@{
+    ViewData["Title"] = "Muayene Kayıtları";
+}
+
+<h2>@ViewBag.HayvanAdi - Muayene Kayıtları</h2>
+
+@if (ViewBag.Yazabilir == true)
+{
+    <a asp-action="Kaydet"
+       asp-route-hayvanId="@ViewBag.HayvanId"
+       class="btn btn-success mb-3">Yeni Muayene Ekle</a>
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Veteriner</th>
+                <th>Teşhis</th>
+                <th>Tedavi</th>
+                <th>Not</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kayit in Model)
+            {
+                <tr>
+                    <td>@kayit.MuayeneTarihi.ToString("dd.MM.yyyy")</td>
+                    <td>@kayit.Veteriner.Ad @kayit.Veteriner.Soyad</td>
+                    <td>@kayit.Teshis</td>
+                    <td>@kayit.Tedavi</td>
+                    <td>@kayit.Not</td>
+                    <td>
+                        @if (User.IsInRole("Admin") ||
+                            (ViewBag.Yazabilir == true &&
+                             kayit.Veteriner.KullaniciId ==
+                             User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                        {
+                            <a asp-action="Kaydet"
+                               asp-route-hayvanId="@kayit.EvcilHayvanId"
+                               asp-route-id="@kayit.Id"
+                               class="btn btn-warning btn-sm">Düzenle</a>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <form asp-action="Delete"
+                                  asp-route-hayvanId="@kayit.EvcilHayvanId"
+                                  asp-route-id="@kayit.Id"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('Kayit silinsin mi?');">
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">Sil</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p>Henüz muayene kaydı bulunmamaktadır.</p>
+}

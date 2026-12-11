@@ -1,0 +1,50 @@
+@model VeterinerKlinigi.Models.MuayeneKaydiViewModel
+
+<h2>Muayene Kaydı</h2>
+
+<form asp-action="Kaydet"
+      asp-route-hayvanId="@ViewBag.HayvanId"
+      asp-route-id="@ViewBag.KayitId" method="post">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="VeterinerId">Veteriner</label>
+        <select asp-for="VeterinerId"
+                asp-items="ViewBag.Veterinerler"
+                class="form-select">
+            <option value="">Veteriner Seçiniz</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MuayeneTarihi">Muayene Tarihi</label>
+        <input asp-for="MuayeneTarihi" type="date"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Teshis">Teşhis</label>
+        <textarea asp-for="Teshis" class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Tedavi">Tedavi</label>
+        <textarea asp-for="Tedavi" class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Not">Not</label>
+        <textarea asp-for="Not" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+
+    <a asp-action="Index"
+       asp-route-hayvanId="@ViewBag.HayvanId"
+       class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

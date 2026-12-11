@@ -397,6 +397,9 @@ namespace VeterinerKlinigi.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("KullaniciId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Soyad")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -411,6 +414,9 @@ namespace VeterinerKlinigi.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("KullaniciId")
+                        .IsUnique();
 
                     b.ToTable("Veterinerler");
                 });
@@ -573,6 +579,15 @@ namespace VeterinerKlinigi.Migrations
                     b.Navigation("Hizmet");
 
                     b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VeterinerKlinigi.Models.Veteriner", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Kullanici")
+                        .WithMany()
+                        .HasForeignKey("KullaniciId");
+
+                    b.Navigation("Kullanici");
                 });
 
             modelBuilder.Entity("VeterinerKlinigi.Models.VeterinerHizmet", b =>

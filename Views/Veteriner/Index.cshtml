@@ -40,6 +40,11 @@
    asp-route-id="@veteriner.Id"
    class="btn btn-info btn-sm">Planlama</a>
 
+<a asp-controller="VeterinerHesap"
+   asp-action="Index"
+   asp-route-id="@veteriner.Id"
+   class="btn btn-secondary btn-sm">Hesap</a>
+
 <a asp-action="Edit"
                            asp-route-id="@veteriner.Id"
                            class="btn btn-warning btn-sm">
@@ -63,4 +68,5 @@
 
 <a asp-controller="Admin" asp-action="Index"
    class="btn btn-secondary">Yönetim Paneline Dön</a>
+
 
