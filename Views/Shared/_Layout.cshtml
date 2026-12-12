@@ -36,6 +36,14 @@
            asp-action="Index">Hayvanlarım</a>
     </li>
 }
+@if (User.IsInRole("Uye") || User.IsInRole("Veteriner") || User.IsInRole("Admin"))
+{
+    <li class="nav-item">
+        <a class="nav-link"
+           asp-controller="Randevu"
+           asp-action="Index">Randevular</a>
+    </li>
+}
 @if (User.Identity?.IsAuthenticated == true)
     {
         @if (User.IsInRole("Admin"))
@@ -96,5 +104,6 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
 
 

@@ -1,0 +1,53 @@
+@model IEnumerable<VeterinerKlinigi.Models.Randevu>
+
+@{
+    ViewData["Title"] = "Randevular";
+}
+
+<h2>Randevular</h2>
+
+@if (User.IsInRole("Uye"))
+{
+    <a asp-action="Create" class="btn btn-success mb-3">
+        Yeni Randevu Al
+    </a>
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Hayvan</th>
+                <th>Veteriner</th>
+                <th>Hizmet</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th>Durum</th>
+                <th>Not</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var randevu in Model)
+            {
+                <tr>
+                    <td>@randevu.EvcilHayvan.Ad</td>
+                    <td>@randevu.Veteriner.Ad @randevu.Veteriner.Soyad</td>
+                    <td>@randevu.Hizmet.Ad</td>
+                    <td>@randevu.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@randevu.BitisTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <span class="badge bg-secondary">
+                            @randevu.Durum
+                        </span>
+                    </td>
+                    <td>@randevu.Not</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz randevu bulunmamaktadır.</p>
+}

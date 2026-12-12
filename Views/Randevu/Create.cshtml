@@ -1,0 +1,64 @@
+@model VeterinerKlinigi.Models.RandevuViewModel
+
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<h2>Randevu Al</h2>
+
+<form asp-action="Create" method="post">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="EvcilHayvanId">Evcil Hayvan</label>
+        <select asp-for="EvcilHayvanId"
+                asp-items="ViewBag.Hayvanlar"
+                class="form-select">
+            <option value="">Hayvan Seçiniz</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HizmetId">Hizmet</label>
+        <select asp-for="HizmetId"
+                asp-items="ViewBag.Hizmetler"
+                class="form-select">
+            <option value="">Hizmet Seçiniz</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="VeterinerId">Veteriner</label>
+        <select asp-for="VeterinerId"
+                asp-items="ViewBag.Veterinerler"
+                class="form-select">
+            <option value="">Veteriner Seçiniz</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BaslangicTarihi">Randevu Tarihi ve Saati</label>
+        <input asp-for="BaslangicTarihi"
+               type="datetime-local"
+               class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Not">Randevu Notu</label>
+        <textarea asp-for="Not" class="form-control"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Randevu Oluştur
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        İptal
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
