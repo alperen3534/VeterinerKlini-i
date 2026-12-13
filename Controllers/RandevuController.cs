@@ -90,6 +90,8 @@ public class RandevuController : Controller
         if (userId == null)
             return Forbid();
 
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
         var hayvan = await _context.EvcilHayvanlar
             .FirstOrDefaultAsync(x =>
                 x.Id == model.EvcilHayvanId &&
@@ -138,6 +140,19 @@ public class RandevuController : Controller
             return View(model);
         }
 
+                var hata = await UygunlukKontrol(
+            model.VeterinerId,
+            model.EvcilHayvanId,
+            model.BaslangicTarihi!.Value,
+            model.BaslangicTarihi.Value.AddMinutes(hizmet.SureDakika));
+
+        if (hata != null)
+        {
+            ModelState.AddModelError("", hata);
+            await FormHazirla();
+            return View(model);
+        }
+
         var randevu = new Randevu
         {
             EvcilHayvanId = model.EvcilHayvanId,
@@ -152,7 +167,118 @@ public class RandevuController : Controller
 
         _context.Randevular.Add(randevu);
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<string?> UygunlukKontrol(
+        int veterinerId, int hayvanId,
+        DateTime baslangic, DateTime bitis, int haricId = 0)
+    {
+        if (baslangic.Date != bitis.Date)
+            return "Randevu ayni gun icinde tamamlanmalidir.";
+
+        var saat = await _context.VeterinerMusaitlikleri
+            .FirstOrDefaultAsync(x =>
+                x.VeterinerId == veterinerId &&
+                x.Gun == baslangic.DayOfWeek);
+
+        if (saat == null ||
+            TimeOnly.FromDateTime(baslangic) < saat.BaslangicSaati ||
+            TimeOnly.FromDateTime(bitis) > saat.BitisSaati)
+            return "Veteriner bu saatlerde musait degildir.";
+
+        var cakisma = await _context.Randevular.AnyAsync(x =>
+            x.Id != haricId &&
+            (x.VeterinerId == veterinerId ||
+             x.EvcilHayvanId == hayvanId) &&
+            (x.Durum == "Bekliyor" ||
+             x.Durum == "Onaylandi" ||
+             x.Durum == "Onaylandı") &&
+            baslangic < x.BitisTarihi &&
+            bitis > x.BaslangicTarihi);
+
+        if (cakisma)
+            return "Secilen saat mevcut bir randevu ile cakisiyor.";
+
+        return null;
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin,Veteriner")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DurumGuncelle(int id, string durum)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        var randevu = await _context.Randevular
+            .Include(x => x.Veteriner)
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (randevu == null)
+            return NotFound();
+
+        if (!User.IsInRole("Admin") &&
+            (userId == null || randevu.Veteriner.KullaniciId != userId))
+            return Forbid();
+
+        if (durum == "Onaylandi" || durum == "Reddedildi")
+        {
+            if (randevu.Durum != "Bekliyor")
+                return BadRequest();
+
+            if (durum == "Onaylandi")
+            {
+                if (randevu.BaslangicTarihi <= DateTime.Now)
+                {
+                    TempData["Hata"] = "Gecmis randevu onaylanamaz.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                var uygunHizmet = await _context.VeterinerHizmetleri
+                    .AnyAsync(x => x.VeterinerId == randevu.VeterinerId &&
+                                   x.HizmetId == randevu.HizmetId);
+
+                var hata = await UygunlukKontrol(
+                    randevu.VeterinerId,
+                    randevu.EvcilHayvanId,
+                    randevu.BaslangicTarihi,
+                    randevu.BitisTarihi,
+                    randevu.Id);
+
+                if (!uygunHizmet || hata != null)
+                {
+                    TempData["Hata"] = hata ?? "Hizmet artik uygun degil.";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+        }
+        else if (durum == "Tamamlandi")
+        {
+            if (randevu.Durum != "Onaylandi" &&
+                randevu.Durum != "Onaylandı")
+                return BadRequest();
+
+            if (randevu.BitisTarihi > DateTime.Now)
+            {
+                TempData["Hata"] = "Randevu henuz bitmedi.";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+        else
+        {
+            return BadRequest();
+        }
+
+        randevu.Durum = durum;
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return RedirectToAction(nameof(Index));
     }
 }
+

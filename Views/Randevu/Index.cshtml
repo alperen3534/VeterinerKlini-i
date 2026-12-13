@@ -6,6 +6,13 @@
 
 <h2>Randevular</h2>
 
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Hata"]
+    </div>
+}
+
 @if (User.IsInRole("Uye"))
 {
     <a asp-action="Create" class="btn btn-success mb-3">
@@ -23,7 +30,7 @@
                 <th>Başlangıç</th>
                 <th>Bitiş</th>
                 <th>Durum</th>
-                <th>Not</th>
+                <th>Not</th><th>Islemler</th>
             </tr>
         </thead>
         <tbody>
@@ -41,6 +48,58 @@
                         </span>
                     </td>
                     <td>@randevu.Not</td>
+<td>
+    @{
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+        var yonetebilir = User.IsInRole("Admin") ||
+            (User.IsInRole("Veteriner") &&
+             randevu.Veteriner.KullaniciId == userId);
+    }
+
+    @if (yonetebilir && randevu.Durum == "Bekliyor")
+    {
+        <form asp-action="DurumGuncelle"
+              asp-route-id="@randevu.Id"
+              method="post" class="d-inline">
+
+            <button name="durum" value="Onaylandi"
+                    class="btn btn-success btn-sm">Onayla</button>
+
+            <button name="durum" value="Reddedildi"
+                    class="btn btn-danger btn-sm">Reddet</button>
+        </form>
+    }
+
+    @if (yonetebilir &&
+        (randevu.Durum == "Onaylandi" ||
+         randevu.Durum == "Onaylandı") &&
+         randevu.BitisTarihi <= DateTime.Now)
+    {
+        <form asp-action="DurumGuncelle"
+              asp-route-id="@randevu.Id" method="post">
+            <button name="durum" value="Tamamlandi"
+                    class="btn btn-primary btn-sm">Tamamla</button>
+        </form>
+    }
+
+    @if (yonetebilir &&
+        (randevu.Durum == "Onaylandi" ||
+         randevu.Durum == "Onaylandı" ||
+         randevu.Durum == "Tamamlandi" ||
+         randevu.Durum == "Tamamlandı"))
+    {
+        <a asp-controller="AsiKaydi"
+           asp-action="Index"
+           asp-route-hayvanId="@randevu.EvcilHayvanId"
+           class="btn btn-info btn-sm">Aşı</a>
+
+        <a asp-controller="MuayeneKaydi"
+           asp-action="Index"
+           asp-route-hayvanId="@randevu.EvcilHayvanId"
+           class="btn btn-secondary btn-sm">Muayene</a>
+    }
+</td>
                 </tr>
             }
         </tbody>
@@ -51,3 +110,4 @@
 {
     <p class="text-muted">Henüz randevu bulunmamaktadır.</p>
 }
+
