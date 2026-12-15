@@ -2,12 +2,9 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Server;
-using VeterinerKlinigi.Controllers;
-using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Services;
 
 namespace VeterinerKlinigi.Mcp;
 
@@ -16,114 +13,64 @@ public static class KlinikMcpTools
 {
     [McpServerTool(Name = "hizmetleri_listele")]
     [Description("Klinikte verilen hizmetleri listeler.")]
-    public static async Task<string> HizmetleriListele(
-        ApplicationDbContext db)
+    public static async Task<string> HizmetleriListele(KlinikSorguServisi servis)
     {
-        var hizmetler = await db.Hizmetler
-            .Select(x => new
-            {
-                x.Id,
-                x.Ad,
-                x.Ucret,
-                x.SureDakika
-            }).ToListAsync();
-
-        return JsonSerializer.Serialize(hizmetler);
+        return JsonSerializer.Serialize(await servis.Hizmetler());
     }
 
     [McpServerTool(Name = "uygun_saatleri_listele")]
     [Description("Hizmet ve tarihe gore uygun randevu saatlerini listeler.")]
     public static async Task<string> UygunSaatler(
-        ApplicationDbContext db,
-        int hizmetId, string tarih)
+        KlinikSorguServisi servis, int hizmetId, string tarih)
     {
         if (!DateTime.TryParseExact(tarih, "yyyy-MM-dd",
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out var gun))
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out var gun))
             return "Tarih yyyy-MM-dd formatinda olmalidir.";
 
-        var api = new KlinikApiController(db);
-        var sonuc = await api.Musaitlik(hizmetId, gun);
-
-        return sonuc is ObjectResult veri
-            ? JsonSerializer.Serialize(veri.Value)
-            : "Sonuc bulunamadi.";
+        var sonuc = await servis.Musaitlik(hizmetId, gun);
+        return sonuc.Hata ?? JsonSerializer.Serialize(sonuc.Veri);
     }
 
     [McpServerTool(Name = "asi_takvimi")]
     [Description("Yetkili kullaniciya hayvanin asi gecmisini gosterir.")]
     public static async Task<string> AsiTakvimi(
-        ApplicationDbContext db,
-        IHttpContextAccessor accessor,
-        int hayvanId)
+        KlinikSorguServisi servis, ClaimsPrincipal? user, int hayvanId)
     {
-        var http = accessor.HttpContext;
-
-        if (http?.User.Identity?.IsAuthenticated != true)
+        if (user?.Identity?.IsAuthenticated != true)
             return "Giris yapmalisiniz.";
 
-        var api = new KlinikApiController(db)
-        {
-            ControllerContext = new ControllerContext
-            {
-                HttpContext = http
-            }
-        };
-
-        var sonuc = await api.AsiGecmisi(hayvanId);
-
-        return sonuc is OkObjectResult veri
-            ? JsonSerializer.Serialize(veri.Value)
-            : "Kayit bulunamadi veya erisim yetkiniz yok.";
+        var sonuc = await servis.AsiGecmisi(hayvanId, user);
+        return sonuc == null
+            ? "Kayit bulunamadi veya erisim yetkiniz yok."
+            : JsonSerializer.Serialize(sonuc);
     }
 
     [McpServerTool(Name = "randevu_olustur")]
     [Description("Uyenin kendi hayvani icin randevu olusturur.")]
     public static async Task<string> RandevuOlustur(
-        ApplicationDbContext db,
-        IHttpContextAccessor accessor,
-        int hayvanId, int veterinerId,
-        int hizmetId, string tarih,
-        bool onay)
+        RandevuServisi servis, ClaimsPrincipal? user,
+        int hayvanId, int veterinerId, int hizmetId, string tarih, bool onay)
     {
-        var http = accessor.HttpContext;
+        var userId = user?.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (http == null ||
-            !http.User.IsInRole("Uye"))
+        if (user?.Identity?.IsAuthenticated != true || user.IsInRole("Uye") != true || userId == null)
             return "Uye hesabi gereklidir.";
 
         if (!onay)
             return "Randevu olusturmak icin kullanici onayi gereklidir.";
 
-        if (!DateTime.TryParseExact(tarih,
-            "yyyy-MM-dd HH:mm",
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out var zaman))
+        if (!DateTime.TryParseExact(tarih, "yyyy-MM-dd HH:mm",
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out var zaman))
             return "Gecersiz tarih formati.";
 
-        if (hayvanId <= 0 || veterinerId <= 0 || hizmetId <= 0)
-            return "Gecersiz secim.";
-
-        var controller = new RandevuController(db)
+        var hata = await servis.Olustur(userId, new RandevuViewModel
         {
-            ControllerContext = new ControllerContext
-            {
-                HttpContext = http
-            }
-        };
+            EvcilHayvanId = hayvanId,
+            VeterinerId = veterinerId,
+            HizmetId = hizmetId,
+            BaslangicTarihi = zaman
+        });
 
-        var sonuc = await controller.Create(
-            new RandevuViewModel
-            {
-                EvcilHayvanId = hayvanId,
-                VeterinerId = veterinerId,
-                HizmetId = hizmetId,
-                BaslangicTarihi = zaman
-            });
-
-        if (sonuc is RedirectToActionResult)
-            return "Randevu olusturuldu. Onay bekliyor.";
-
-        return "Randevu olusturulamadi. Bilgileri ve musaitligi kontrol edin.";
+        return hata ?? "Randevu olusturuldu. Onay bekliyor.";
     }
 }

@@ -2,6 +2,7 @@ using ModelContextProtocol.AspNetCore;
   
   using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Services;
   using Microsoft.AspNetCore.Identity;
 
 
@@ -18,6 +19,8 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>()
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<KlinikSorguServisi>();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddMcpServer()

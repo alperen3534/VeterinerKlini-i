@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using VeterinerKlinigi.Services;
 
 namespace VeterinerKlinigi.Controllers;
 
@@ -13,9 +14,12 @@ public class RandevuController : Controller
 {
     private readonly ApplicationDbContext _context;
 
-    public RandevuController(ApplicationDbContext context)
+    private readonly RandevuServisi _randevuServisi;
+
+    public RandevuController(ApplicationDbContext context, RandevuServisi randevuServisi)
     {
         _context = context;
+        _randevuServisi = randevuServisi;
     }
 
     public async Task<IActionResult> Index()
@@ -90,61 +94,13 @@ public class RandevuController : Controller
         if (userId == null)
             return Forbid();
 
-        using var transaction = await _context.Database.BeginTransactionAsync();
-
-        var hayvan = await _context.EvcilHayvanlar
-            .FirstOrDefaultAsync(x =>
-                x.Id == model.EvcilHayvanId &&
-                x.SahipId == userId);
-
-        if (hayvan == null)
-            ModelState.AddModelError("EvcilHayvanId",
-                "Gecerli bir hayvan seciniz.");
-
-        var hizmet = await _context.Hizmetler
-            .FindAsync(model.HizmetId);
-
-        if (hizmet == null)
-            ModelState.AddModelError("HizmetId",
-                "Gecerli bir hizmet seciniz.");
-
-        var uygunVeteriner = await _context.VeterinerHizmetleri
-            .AnyAsync(x =>
-                x.VeterinerId == model.VeterinerId &&
-                x.HizmetId == model.HizmetId);
-
-        if (!uygunVeteriner)
-            ModelState.AddModelError("VeterinerId",
-                "Secilen veteriner bu hizmeti vermemektedir.");
-
-        if (model.BaslangicTarihi.HasValue &&
-            model.BaslangicTarihi.Value <= DateTime.Now)
-        {
-            ModelState.AddModelError("BaslangicTarihi",
-                "Randevu tarihi gelecekte olmalidir.");
-        }
-
-        if (!ModelState.IsValid || hizmet == null)
+        if (!ModelState.IsValid)
         {
             await FormHazirla();
             return View(model);
         }
 
-        if (model.BaslangicTarihi!.Value >
-            DateTime.MaxValue.AddMinutes(-hizmet.SureDakika))
-        {
-            ModelState.AddModelError("BaslangicTarihi",
-                "Gecersiz randevu tarihi.");
-
-            await FormHazirla();
-            return View(model);
-        }
-
-                var hata = await UygunlukKontrol(
-            model.VeterinerId,
-            model.EvcilHayvanId,
-            model.BaslangicTarihi!.Value,
-            model.BaslangicTarihi.Value.AddMinutes(hizmet.SureDakika));
+        var hata = await _randevuServisi.Olustur(userId, model);
 
         if (hata != null)
         {
@@ -153,56 +109,7 @@ public class RandevuController : Controller
             return View(model);
         }
 
-        var randevu = new Randevu
-        {
-            EvcilHayvanId = model.EvcilHayvanId,
-            VeterinerId = model.VeterinerId,
-            HizmetId = model.HizmetId,
-            BaslangicTarihi = model.BaslangicTarihi.Value,
-            BitisTarihi = model.BaslangicTarihi.Value
-                .AddMinutes(hizmet.SureDakika),
-            Durum = "Bekliyor",
-            Not = model.Not
-        };
-
-        _context.Randevular.Add(randevu);
-        await _context.SaveChangesAsync();
-        await transaction.CommitAsync();
-
         return RedirectToAction(nameof(Index));
-    }
-
-    private async Task<string?> UygunlukKontrol(
-        int veterinerId, int hayvanId,
-        DateTime baslangic, DateTime bitis, int haricId = 0)
-    {
-        if (baslangic.Date != bitis.Date)
-            return "Randevu ayni gun icinde tamamlanmalidir.";
-
-        var saat = await _context.VeterinerMusaitlikleri
-            .FirstOrDefaultAsync(x =>
-                x.VeterinerId == veterinerId &&
-                x.Gun == baslangic.DayOfWeek);
-
-        if (saat == null ||
-            TimeOnly.FromDateTime(baslangic) < saat.BaslangicSaati ||
-            TimeOnly.FromDateTime(bitis) > saat.BitisSaati)
-            return "Veteriner bu saatlerde musait degildir.";
-
-        var cakisma = await _context.Randevular.AnyAsync(x =>
-            x.Id != haricId &&
-            (x.VeterinerId == veterinerId ||
-             x.EvcilHayvanId == hayvanId) &&
-            (x.Durum == "Bekliyor" ||
-             x.Durum == "Onaylandi" ||
-             x.Durum == "Onaylandı") &&
-            baslangic < x.BitisTarihi &&
-            bitis > x.BaslangicTarihi);
-
-        if (cakisma)
-            return "Secilen saat mevcut bir randevu ile cakisiyor.";
-
-        return null;
     }
 
     [HttpPost]
@@ -243,7 +150,7 @@ public class RandevuController : Controller
                     .AnyAsync(x => x.VeterinerId == randevu.VeterinerId &&
                                    x.HizmetId == randevu.HizmetId);
 
-                var hata = await UygunlukKontrol(
+                var hata = await _randevuServisi.UygunlukKontrol(
                     randevu.VeterinerId,
                     randevu.EvcilHayvanId,
                     randevu.BaslangicTarihi,
