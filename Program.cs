@@ -1,3 +1,4 @@
+using ModelContextProtocol.AspNetCore;
   
   using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
@@ -16,6 +17,12 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>()
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 
@@ -83,6 +90,9 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 
+app.MapMcp("/mcp").RequireAuthorization();
+
 app.Run();
+
 
 

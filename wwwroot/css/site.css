@@ -29,3 +29,47 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* Klinik Tasarimi */
+
+body {
+    background-color: #f4f7f6;
+    color: #263b35;
+}
+
+.klinik-hero {
+    background: linear-gradient(135deg, #176b55, #34987b);
+    color: white;
+    padding: 65px 20px;
+    border-radius: 14px;
+    margin-top: 25px;
+}
+
+.klinik-hero h1 {
+    font-weight: 700;
+}
+
+.card {
+    border: 1px solid #e0e8e4;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: #176b55 !important;
+}
+
+.btn-primary {
+    background-color: #176b55;
+    border-color: #176b55;
+}
+
+.btn-primary:hover {
+    background-color: #105440;
+    border-color: #105440;
+}
+
+.table {
+    background-color: white;
+}
+
