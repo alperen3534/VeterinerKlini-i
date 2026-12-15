@@ -66,6 +66,7 @@ public class EvcilHayvanController : Controller
             Tur = model.Tur,
             Irk = model.Irk,
             DogumTarihi = model.DogumTarihi!.Value,
+            Kilo = model.Kilo,
             Cinsiyet = model.Cinsiyet,
             SahipId = userId
         };
@@ -92,6 +93,7 @@ public class EvcilHayvanController : Controller
             Tur = hayvan.Tur,
             Irk = hayvan.Irk,
             DogumTarihi = hayvan.DogumTarihi,
+            Kilo = hayvan.Kilo,
             Cinsiyet = hayvan.Cinsiyet
         };
 
@@ -121,6 +123,7 @@ public class EvcilHayvanController : Controller
         hayvan.Tur = model.Tur;
         hayvan.Irk = model.Irk;
         hayvan.DogumTarihi = model.DogumTarihi!.Value;
+        hayvan.Kilo = model.Kilo;
         hayvan.Cinsiyet = model.Cinsiyet;
 
         await _context.SaveChangesAsync();
@@ -163,3 +166,6 @@ public class EvcilHayvanController : Controller
         }
     }
 }
+
+
+

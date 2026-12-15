@@ -26,7 +26,7 @@
                 <th>Tür</th>
                 <th>Irk</th>
                 <th>Doğum Tarihi</th>
-                <th>Cinsiyet</th>
+                <th>Cinsiyet</th><th>Kilo (kg)</th>
 
                 @if (User.IsInRole("Admin"))
                 {
@@ -44,7 +44,7 @@
                     <td>@hayvan.Tur</td>
                     <td>@hayvan.Irk</td>
                     <td>@hayvan.DogumTarihi.ToString("dd.MM.yyyy")</td>
-                    <td>@hayvan.Cinsiyet</td>
+                    <td>@hayvan.Cinsiyet</td><td>@(hayvan.Kilo?.ToString("0.##") ?? "-")</td>
 
                     @if (User.IsInRole("Admin"))
                     {
@@ -89,4 +89,6 @@
 {
     <p class="text-muted">Henüz kayıtlı hayvan bulunmamaktadır.</p>
 }
+
+
 

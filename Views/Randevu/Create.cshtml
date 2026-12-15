@@ -1,12 +1,14 @@
 @model VeterinerKlinigi.Models.RandevuViewModel
 
 @{
-    ViewData["Title"] = "Randevu Al";
+    int? randevuId = ViewBag.RandevuId;
+    var action = randevuId.HasValue ? "Edit" : "Create";
+    ViewData["Title"] = randevuId.HasValue ? "Randevu Düzenle" : "Randevu Al";
 }
 
-<h2>Randevu Al</h2>
+<h2>@ViewData["Title"]</h2>
 
-<form asp-action="Create" method="post">
+<form asp-action="@action" asp-route-id="@randevuId" method="post">
 
     <div asp-validation-summary="All" class="text-danger"></div>
 
@@ -50,7 +52,7 @@
     </div>
 
     <button type="submit" class="btn btn-success">
-        Randevu Oluştur
+        @(randevuId.HasValue ? "Değişiklikleri Kaydet" : "Randevu Oluştur")
     </button>
 
     <a asp-action="Index" class="btn btn-secondary">

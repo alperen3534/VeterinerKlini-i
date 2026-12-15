@@ -22,6 +22,11 @@ public class EvcilHayvanViewModel
     public DateTime? DogumTarihi { get; set; }
 
     [Required]
+    [Range(0.01, 1000)]
+    public double? Kilo { get; set; }
+
+    [Required]
     [StringLength(20)]
     public string Cinsiyet { get; set; } = string.Empty;
 }
+

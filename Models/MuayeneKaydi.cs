@@ -1,10 +1,15 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace VeterinerKlinigi.Models;
 
+[Index(nameof(RandevuId), IsUnique = true)]
 public class MuayeneKaydi
 {
     public int Id { get; set; }
+
+    public int? RandevuId { get; set; }
+    public Randevu? Randevu { get; set; }
 
     public int EvcilHayvanId { get; set; }
     public EvcilHayvan EvcilHayvan { get; set; } = null!;

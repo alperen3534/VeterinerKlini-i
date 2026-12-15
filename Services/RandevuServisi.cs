@@ -8,15 +8,33 @@ public class RandevuServisi
 {
     private readonly ApplicationDbContext _context;
 
-    public RandevuServisi(ApplicationDbContext context)
+    private readonly KlinikSorguServisi _klinikSorguServisi;
+
+    public RandevuServisi(ApplicationDbContext context, KlinikSorguServisi klinikSorguServisi)
     {
         _context = context;
+        _klinikSorguServisi = klinikSorguServisi;
     }
 
     // MVC ve MCP ayni randevu kurallarini kullanir.
-    public async Task<string?> Olustur(string userId, RandevuViewModel model)
+    public Task<string?> Olustur(string userId, RandevuViewModel model)
+    {
+        return Kaydet(userId, model);
+    }
+
+    public async Task<string?> Kaydet(string userId, RandevuViewModel model, int? id = null)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
+
+        Randevu? randevu = null;
+        if (id.HasValue)
+        {
+            randevu = await _context.Randevular.FirstOrDefaultAsync(x =>
+                x.Id == id.Value && x.EvcilHayvan.SahipId == userId &&
+                x.Durum == "Bekliyor");
+            if (randevu == null)
+                return "Randevu bulunamadi veya duzenlenemez.";
+        }
 
         if (!await _context.EvcilHayvanlar.AnyAsync(x =>
             x.Id == model.EvcilHayvanId && x.SahipId == userId))
@@ -42,21 +60,27 @@ public class RandevuServisi
         var bitis = baslangic.AddMinutes(hizmet.SureDakika);
 
         var hata = await UygunlukKontrol(
-            model.VeterinerId, model.EvcilHayvanId, baslangic, bitis);
+            model.VeterinerId, model.EvcilHayvanId, baslangic, bitis, id ?? 0);
 
         if (hata != null)
             return hata;
 
-        _context.Randevular.Add(new Randevu
+        if (randevu == null)
         {
-            EvcilHayvanId = model.EvcilHayvanId,
-            VeterinerId = model.VeterinerId,
-            HizmetId = model.HizmetId,
-            BaslangicTarihi = baslangic,
-            BitisTarihi = bitis,
-            Durum = "Bekliyor",
-            Not = model.Not
-        });
+            randevu = new Randevu { Durum = "Bekliyor" };
+            _context.Randevular.Add(randevu);
+        }
+
+        // Ayni hizmette eski ucret korunur; yeni hizmette guncel ucret alinir.
+        if (randevu.HizmetId != model.HizmetId || randevu.Ucret == null)
+            randevu.Ucret = hizmet.Ucret;
+
+        randevu.EvcilHayvanId = model.EvcilHayvanId;
+        randevu.VeterinerId = model.VeterinerId;
+        randevu.HizmetId = model.HizmetId;
+        randevu.BaslangicTarihi = baslangic;
+        randevu.BitisTarihi = bitis;
+        randevu.Not = model.Not;
 
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -72,6 +96,12 @@ public class RandevuServisi
 
         if (baslangic.Date != bitis.Date)
             return "Randevu ayni gun icinde tamamlanmalidir.";
+
+        var klinikSaati = await _klinikSorguServisi.KlinikSaati(baslangic.DayOfWeek);
+        if (klinikSaati == null ||
+            TimeOnly.FromDateTime(baslangic) < klinikSaati.BaslangicSaati ||
+            TimeOnly.FromDateTime(bitis) > klinikSaati.BitisSaati)
+            return "Klinik bu saatlerde kapali.";
 
         var saat = await _context.VeterinerMusaitlikleri
             .FirstOrDefaultAsync(x =>

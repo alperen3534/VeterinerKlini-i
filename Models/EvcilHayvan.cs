@@ -21,6 +21,8 @@ public class EvcilHayvan
 
     public DateTime DogumTarihi { get; set; }
 
+    public double? Kilo { get; set; }
+
     [Required]
     [StringLength(20)]
     public string Cinsiyet { get; set; } = string.Empty;

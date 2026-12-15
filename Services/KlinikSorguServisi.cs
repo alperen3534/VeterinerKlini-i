@@ -14,6 +14,12 @@ public class KlinikSorguServisi
         _context = context;
     }
 
+    public Task<KlinikCalismaSaati?> KlinikSaati(DayOfWeek gun)
+    {
+        return _context.KlinikCalismaSaatleri
+            .FirstOrDefaultAsync(x => x.Gun == gun && x.Acik);
+    }
+
     public Task<List<HizmetDto>> Hizmetler()
     {
         return _context.Hizmetler
@@ -40,6 +46,13 @@ public class KlinikSorguServisi
 
         var gun = tarih.Value.Date;
         var ertesiGun = gun.AddDays(1);
+        var klinikSaati = await KlinikSaati(gun.DayOfWeek);
+
+        if (klinikSaati == null)
+            return (new List<MusaitlikDto>(), null, false);
+
+        var klinikBaslangic = gun.Add(klinikSaati.BaslangicSaati.ToTimeSpan());
+        var klinikBitis = gun.Add(klinikSaati.BitisSaati.ToTimeSpan());
 
         var saatler = await _context.VeterinerMusaitlikleri
             .Include(x => x.Veteriner)
@@ -67,6 +80,11 @@ public class KlinikSorguServisi
 
             var bitis = gun.Add(
                 saat.BitisSaati.ToTimeSpan());
+
+            if (baslangic < klinikBaslangic)
+                baslangic = klinikBaslangic;
+            if (bitis > klinikBitis)
+                bitis = klinikBitis;
 
             var uygunSaatler = new List<string>();
 

@@ -29,6 +29,8 @@
                 <th>Hizmet</th>
                 <th>Başlangıç</th>
                 <th>Bitiş</th>
+                <th>Süre (dk)</th>
+                <th>Ücret (TL)</th>
                 <th>Durum</th>
                 <th>Not</th><th>Islemler</th>
             </tr>
@@ -42,6 +44,8 @@
                     <td>@randevu.Hizmet.Ad</td>
                     <td>@randevu.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")</td>
                     <td>@randevu.BitisTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@((randevu.BitisTarihi - randevu.BaslangicTarihi).TotalMinutes.ToString("0"))</td>
+                    <td>@(randevu.Ucret?.ToString("0.00") ?? "-")</td>
                     <td>
                         <span class="badge bg-secondary">
                             @randevu.Durum
@@ -55,6 +59,23 @@
         var yonetebilir = User.IsInRole("Admin") ||
             (User.IsInRole("Veteriner") &&
              randevu.Veteriner.KullaniciId == userId);
+    }
+
+    @if (User.IsInRole("Uye") && randevu.EvcilHayvan.SahipId == userId &&
+         randevu.Durum == "Bekliyor")
+    {
+        <a asp-action="Edit" asp-route-id="@randevu.Id"
+           class="btn btn-warning btn-sm">Düzenle</a>
+    }
+
+    @if ((User.IsInRole("Admin") ||
+          (User.IsInRole("Uye") && randevu.EvcilHayvan.SahipId == userId)) &&
+         (randevu.Durum == "Bekliyor" || randevu.Durum == "Reddedildi"))
+    {
+        <form asp-action="Delete" asp-route-id="@randevu.Id" method="post"
+              class="d-inline" onsubmit="return confirm('Randevu silinsin mi?');">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+        </form>
     }
 
     @if (yonetebilir && randevu.Durum == "Bekliyor")
@@ -81,6 +102,13 @@
             <button name="durum" value="Tamamlandi"
                     class="btn btn-primary btn-sm">Tamamla</button>
         </form>
+    }
+
+    @if (yonetebilir && (randevu.Durum == "Tamamlandi" || randevu.Durum == "Tamamlandı"))
+    {
+        <a asp-controller="MuayeneKaydi" asp-action="Kaydet"
+           asp-route-randevuId="@randevu.Id"
+           class="btn btn-success btn-sm">Muayene Notu Yaz</a>
     }
 
     @if (yonetebilir &&

@@ -87,7 +87,9 @@ public class KlinikApiController : ControllerBase
                 g.Count(),
                 g.Count(x => x.Durum == "Tamamlandi" || x.Durum == "Tamamlandı"),
                 g.Where(x => x.Durum == "Tamamlandi" || x.Durum == "Tamamlandı")
-                    .Sum(x => x.Hizmet.Ucret))).ToList();
+                    .Sum(x => x.Ucret ?? 0m),
+                g.Count(x => (x.Durum == "Tamamlandi" || x.Durum == "Tamamlandı")
+                    && x.Ucret == null))).ToList();
 
         return Ok(sonuc);
     }

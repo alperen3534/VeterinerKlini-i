@@ -3,25 +3,12 @@
 <h2>Muayene Kaydı</h2>
 
 <form asp-action="Kaydet"
-      asp-route-hayvanId="@ViewBag.HayvanId"
-      asp-route-id="@ViewBag.KayitId" method="post">
+      asp-route-randevuId="@ViewBag.RandevuId" method="post">
 
     <div asp-validation-summary="All" class="text-danger"></div>
 
-    <div class="mb-3">
-        <label asp-for="VeterinerId">Veteriner</label>
-        <select asp-for="VeterinerId"
-                asp-items="ViewBag.Veterinerler"
-                class="form-select">
-            <option value="">Veteriner Seçiniz</option>
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="MuayeneTarihi">Muayene Tarihi</label>
-        <input asp-for="MuayeneTarihi" type="date"
-               class="form-control" />
-    </div>
+    <p>Randevu: #@ViewBag.RandevuId — @ViewBag.HayvanAdi</p>
+    <p>Veteriner: @ViewBag.VeterinerAdi — @ViewBag.Tarih</p>
 
     <div class="mb-3">
         <label asp-for="Teshis">Teşhis</label>

@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
@@ -64,115 +63,85 @@ public class MuayeneKaydiController : Controller
             .ToListAsync());
     }
 
-    private async Task FormHazirla(int hayvanId, int? id)
+    // Sadece ilgili hekim veya admin tamamlanan randevuya not yazabilir.
+    private IQueryable<Randevu> YetkiliRandevular()
     {
-        ViewBag.HayvanId = hayvanId;
-        ViewBag.KayitId = id;
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var sorgu = _context.Randevular.Where(x =>
+            x.Durum == "Tamamlandi" || x.Durum == "Tamamlandı");
 
-        var veterinerler = await YetkiliVeterinerler(hayvanId)
-            .Select(x => new
-            {
-                x.Id,
-                AdSoyad = x.Ad + " " + x.Soyad
-            }).ToListAsync();
+        if (User.IsInRole("Admin")) return sorgu;
+        if (!User.IsInRole("Veteriner") || userId == null)
+            return sorgu.Where(x => false);
 
-        ViewBag.Veterinerler = new SelectList(
-            veterinerler, "Id", "AdSoyad");
+        return sorgu.Where(x => x.Veteriner.KullaniciId == userId);
     }
 
     [HttpGet]
     [Authorize(Roles = "Admin,Veteriner")]
-    public async Task<IActionResult> Kaydet(int hayvanId, int? id)
+    public async Task<IActionResult> Kaydet(int randevuId)
     {
-        if (!await _context.EvcilHayvanlar.AnyAsync(x => x.Id == hayvanId)
-            || !await YetkiliVeterinerler(hayvanId).AnyAsync())
-            return NotFound();
+        var randevu = await YetkiliRandevular()
+            .Include(x => x.EvcilHayvan).Include(x => x.Veteriner)
+            .FirstOrDefaultAsync(x => x.Id == randevuId);
+        if (randevu == null) return NotFound();
 
-        await FormHazirla(hayvanId, id);
-
-        if (id == null)
-            return View("Form", new MuayeneKaydiViewModel
-            {
-                MuayeneTarihi = DateTime.Today
-            });
-
+        FormHazirla(randevu);
         var kayit = await _context.MuayeneKayitlari
-            .FirstOrDefaultAsync(x =>
-                x.Id == id && x.EvcilHayvanId == hayvanId);
-
-        if (kayit == null ||
-            !await YetkiliVeterinerler(hayvanId)
-                .AnyAsync(x => x.Id == kayit.VeterinerId))
-            return NotFound();
-
+            .FirstOrDefaultAsync(x => x.RandevuId == randevuId);
         return View("Form", new MuayeneKaydiViewModel
         {
-            VeterinerId = kayit.VeterinerId,
-            MuayeneTarihi = kayit.MuayeneTarihi,
-            Teshis = kayit.Teshis,
-            Tedavi = kayit.Tedavi,
-            Not = kayit.Not
+            Teshis = kayit?.Teshis ?? string.Empty,
+            Tedavi = kayit?.Tedavi,
+            Not = kayit?.Not
         });
     }
 
     [HttpPost]
     [Authorize(Roles = "Admin,Veteriner")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Kaydet(
-        int hayvanId, int? id, MuayeneKaydiViewModel model)
+    public async Task<IActionResult> Kaydet(int randevuId, MuayeneKaydiViewModel model)
     {
-        if (!await _context.EvcilHayvanlar.AnyAsync(x => x.Id == hayvanId)
-            || !await YetkiliVeterinerler(hayvanId).AnyAsync())
-            return NotFound();
-
-        if (!await YetkiliVeterinerler(hayvanId)
-            .AnyAsync(x => x.Id == model.VeterinerId))
-            ModelState.AddModelError("VeterinerId",
-                "Gecerli veteriner seciniz.");
-
-        if (model.MuayeneTarihi > DateTime.Today)
-            ModelState.AddModelError("MuayeneTarihi",
-                "Muayene tarihi gelecekte olamaz.");
-
-        MuayeneKaydi? kayit = null;
-
-        if (id != null)
-        {
-            kayit = await _context.MuayeneKayitlari
-                .FirstOrDefaultAsync(x =>
-                    x.Id == id && x.EvcilHayvanId == hayvanId);
-
-            if (kayit == null ||
-                !await YetkiliVeterinerler(hayvanId)
-                    .AnyAsync(x => x.Id == kayit.VeterinerId))
-                return NotFound();
-        }
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        var randevu = await YetkiliRandevular()
+            .Include(x => x.EvcilHayvan).Include(x => x.Veteriner)
+            .FirstOrDefaultAsync(x => x.Id == randevuId);
+        if (randevu == null) return NotFound();
 
         if (!ModelState.IsValid)
         {
-            await FormHazirla(hayvanId, id);
+            FormHazirla(randevu);
             return View("Form", model);
         }
 
+        var kayit = await _context.MuayeneKayitlari
+            .FirstOrDefaultAsync(x => x.RandevuId == randevuId);
         if (kayit == null)
         {
-            kayit = new MuayeneKaydi
-            {
-                EvcilHayvanId = hayvanId
-            };
-
+            kayit = new MuayeneKaydi { RandevuId = randevu.Id };
             _context.MuayeneKayitlari.Add(kayit);
         }
 
-        kayit.VeterinerId = model.VeterinerId;
-        kayit.MuayeneTarihi = model.MuayeneTarihi!.Value;
+        // Hayvan, hekim ve tarih formdan degil randevudan gelir.
+        kayit.EvcilHayvanId = randevu.EvcilHayvanId;
+        kayit.VeterinerId = randevu.VeterinerId;
+        kayit.MuayeneTarihi = randevu.BaslangicTarihi.Date;
         kayit.Teshis = model.Teshis;
         kayit.Tedavi = model.Tedavi;
         kayit.Not = model.Not;
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return RedirectToAction(nameof(Index), new { hayvanId = randevu.EvcilHayvanId });
+    }
 
-        return RedirectToAction(nameof(Index), new { hayvanId });
+    private void FormHazirla(Randevu randevu)
+    {
+        ViewBag.RandevuId = randevu.Id;
+        ViewBag.HayvanId = randevu.EvcilHayvanId;
+        ViewBag.HayvanAdi = randevu.EvcilHayvan.Ad;
+        ViewBag.VeterinerAdi = randevu.Veteriner.Ad + " " + randevu.Veteriner.Soyad;
+        ViewBag.Tarih = randevu.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm");
     }
 
     [HttpPost]

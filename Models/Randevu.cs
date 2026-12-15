@@ -20,6 +20,8 @@ public class Randevu
 
     public DateTime BitisTarihi { get; set; }
 
+    public decimal? Ucret { get; set; }
+
     [StringLength(20)]
     public string Durum { get; set; } = "Bekliyor";
 

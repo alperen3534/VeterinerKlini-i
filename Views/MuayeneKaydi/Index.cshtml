@@ -8,15 +8,15 @@
 
 @if (ViewBag.Yazabilir == true)
 {
-    <a asp-action="Kaydet"
-       asp-route-hayvanId="@ViewBag.HayvanId"
-       class="btn btn-success mb-3">Yeni Muayene Ekle</a>
+    <a asp-controller="Randevu" asp-action="Index"
+       class="btn btn-success mb-3">Tamamlanan Randevudan Muayene Yaz</a>
 }
 
 <div class="table-responsive">
     <table class="table table-bordered table-striped">
         <thead>
             <tr>
+                <th>Randevu No</th>
                 <th>Tarih</th>
                 <th>Veteriner</th>
                 <th>Teşhis</th>
@@ -29,20 +29,20 @@
             @foreach (var kayit in Model)
             {
                 <tr>
+                    <td>@(kayit.RandevuId?.ToString() ?? "Eski kayıt")</td>
                     <td>@kayit.MuayeneTarihi.ToString("dd.MM.yyyy")</td>
                     <td>@kayit.Veteriner.Ad @kayit.Veteriner.Soyad</td>
                     <td>@kayit.Teshis</td>
                     <td>@kayit.Tedavi</td>
                     <td>@kayit.Not</td>
                     <td>
-                        @if (User.IsInRole("Admin") ||
+                        @if (kayit.RandevuId.HasValue && (User.IsInRole("Admin") ||
                             (ViewBag.Yazabilir == true &&
                              kayit.Veteriner.KullaniciId ==
-                             User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value))
+                             User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)))
                         {
                             <a asp-action="Kaydet"
-                               asp-route-hayvanId="@kayit.EvcilHayvanId"
-                               asp-route-id="@kayit.Id"
+                               asp-route-randevuId="@kayit.RandevuId"
                                class="btn btn-warning btn-sm">Düzenle</a>
                         }
 

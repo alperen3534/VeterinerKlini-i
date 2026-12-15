@@ -15,7 +15,7 @@ namespace VeterinerKlinigi.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -263,6 +263,9 @@ namespace VeterinerKlinigi.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
+                    b.Property<double?>("Kilo")
+                        .HasColumnType("REAL");
+
                     b.Property<string>("SahipId")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -305,6 +308,90 @@ namespace VeterinerKlinigi.Migrations
                     b.ToTable("Hizmetler");
                 });
 
+            modelBuilder.Entity("VeterinerKlinigi.Models.KlinikCalismaSaati", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Acik")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("BaslangicSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("BitisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Gun")
+                        .IsUnique();
+
+                    b.ToTable("KlinikCalismaSaatleri");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Acik = false,
+                            BaslangicSaati = new TimeOnly(9, 0, 0),
+                            BitisSaati = new TimeOnly(18, 0, 0),
+                            Gun = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Acik = true,
+                            BaslangicSaati = new TimeOnly(9, 0, 0),
+                            BitisSaati = new TimeOnly(18, 0, 0),
+                            Gun = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Acik = true,
+                            BaslangicSaati = new TimeOnly(9, 0, 0),
+                            BitisSaati = new TimeOnly(18, 0, 0),
+                            Gun = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Acik = true,
+                            BaslangicSaati = new TimeOnly(9, 0, 0),
+                            BitisSaati = new TimeOnly(18, 0, 0),
+                            Gun = 3
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Acik = true,
+                            BaslangicSaati = new TimeOnly(9, 0, 0),
+                            BitisSaati = new TimeOnly(18, 0, 0),
+                            Gun = 4
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Acik = true,
+                            BaslangicSaati = new TimeOnly(9, 0, 0),
+                            BitisSaati = new TimeOnly(18, 0, 0),
+                            Gun = 5
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Acik = false,
+                            BaslangicSaati = new TimeOnly(9, 0, 0),
+                            BitisSaati = new TimeOnly(18, 0, 0),
+                            Gun = 6
+                        });
+                });
+
             modelBuilder.Entity("VeterinerKlinigi.Models.MuayeneKaydi", b =>
                 {
                     b.Property<int>("Id")
@@ -321,6 +408,9 @@ namespace VeterinerKlinigi.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("RandevuId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Tedavi")
                         .HasMaxLength(1000)
                         .HasColumnType("TEXT");
@@ -336,6 +426,9 @@ namespace VeterinerKlinigi.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("EvcilHayvanId");
+
+                    b.HasIndex("RandevuId")
+                        .IsUnique();
 
                     b.HasIndex("VeterinerId");
 
@@ -367,6 +460,9 @@ namespace VeterinerKlinigi.Migrations
 
                     b.Property<string>("Not")
                         .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("Ucret")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("VeterinerId")
@@ -543,6 +639,10 @@ namespace VeterinerKlinigi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("VeterinerKlinigi.Models.Randevu", "Randevu")
+                        .WithMany()
+                        .HasForeignKey("RandevuId");
+
                     b.HasOne("VeterinerKlinigi.Models.Veteriner", "Veteriner")
                         .WithMany()
                         .HasForeignKey("VeterinerId")
@@ -550,6 +650,8 @@ namespace VeterinerKlinigi.Migrations
                         .IsRequired();
 
                     b.Navigation("EvcilHayvan");
+
+                    b.Navigation("Randevu");
 
                     b.Navigation("Veteriner");
                 });

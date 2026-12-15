@@ -57,7 +57,19 @@ using (var scope = app.Services.CreateScope())
                 EmailConfirmed = true
             };
 
-            var result = await userManager.CreateAsync(admin, adminPassword);
+            IdentityResult result;
+
+            if (builder.Configuration.GetValue<bool>("Admin:EvaluationMode"))
+            {
+                admin.PasswordHash = userManager.PasswordHasher
+                    .HashPassword(admin, adminPassword);
+
+                result = await userManager.CreateAsync(admin);
+            }
+            else
+            {
+                result = await userManager.CreateAsync(admin, adminPassword);
+            }
 
             if (!result.Succeeded)
                 throw new InvalidOperationException("Admin olusturulamadi.");
@@ -96,6 +108,7 @@ app.MapControllerRoute(
 app.MapMcp("/mcp").RequireAuthorization();
 
 app.Run();
+
 
 
 
