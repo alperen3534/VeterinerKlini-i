@@ -218,3 +218,124 @@ Ortak servis katmanı ve DTO yapıları ile kod tekrarının
 azaltılması ve sürdürülebilir bir uygulama yapısı
 oluşturulmuştur.
 
+
+## 13. ER Diyagramı
+
+Aşağıdaki diyagram, uygulamanın temel veritabanı tablolarını,
+birincil anahtarlarını, yabancı anahtarlarını ve ilişkilerini göstermektedir.
+
+```mermaid
+erDiagram
+    AspNetUsers ||--o{ EvcilHayvan : sahip
+    AspNetUsers |o--o| Veteriner : kullanici
+    EvcilHayvan ||--o{ Randevu : randevular
+    Veteriner ||--o{ Randevu : randevular
+    Hizmet ||--o{ Randevu : hizmet
+    EvcilHayvan ||--o{ AsiKaydi : asilar
+    EvcilHayvan ||--o{ MuayeneKaydi : muayeneler
+    Veteriner ||--o{ MuayeneKaydi : muayeneler
+    Randevu |o--o| MuayeneKaydi : muayene
+    Veteriner ||--o{ VeterinerHizmet : sunar
+    Hizmet ||--o{ VeterinerHizmet : eslesir
+    Veteriner ||--o{ VeterinerMusaitlik : plan
+
+    AspNetUsers {
+        string Id PK
+        string UserName
+        string Email
+    }
+
+    EvcilHayvan {
+        int Id PK
+        string Ad
+        string Tur
+        string Irk
+        datetime DogumTarihi
+        double Kilo
+        string Cinsiyet
+        string SahipId FK
+    }
+
+    Veteriner {
+        int Id PK
+        string Ad
+        string Soyad
+        string Uzmanlik
+        string Telefon
+        string Email
+        string KullaniciId FK,UK
+    }
+
+    Hizmet {
+        int Id PK
+        string Ad
+        int SureDakika
+        decimal Ucret
+        string Aciklama
+    }
+
+    Randevu {
+        int Id PK
+        int EvcilHayvanId FK
+        int VeterinerId FK
+        int HizmetId FK
+        datetime BaslangicTarihi
+        datetime BitisTarihi
+        decimal Ucret
+        string Durum
+        string Not
+    }
+
+    AsiKaydi {
+        int Id PK
+        int EvcilHayvanId FK
+        string AsiAdi
+        datetime UygulamaTarihi
+        datetime SonrakiAsiTarihi
+        string Aciklama
+    }
+
+    MuayeneKaydi {
+        int Id PK
+        int RandevuId FK,UK
+        int EvcilHayvanId FK
+        int VeterinerId FK
+        datetime MuayeneTarihi
+        string Teshis
+        string Tedavi
+        string Not
+    }
+
+    VeterinerHizmet {
+        int VeterinerId PK,FK
+        int HizmetId PK,FK
+    }
+
+    VeterinerMusaitlik {
+        int Id PK
+        int VeterinerId FK
+        DayOfWeek Gun
+        TimeOnly BaslangicSaati
+        TimeOnly BitisSaati
+    }
+
+    KlinikCalismaSaati {
+        int Id PK
+        DayOfWeek Gun UK
+        bool Acik
+        TimeOnly BaslangicSaati
+        TimeOnly BitisSaati
+    }
+```
+
+### Veritabanı İlişkileri
+
+- Bir kullanıcı birden fazla evcil hayvana sahip olabilir.
+- Bir evcil hayvanın birden fazla randevu, aşı ve muayene kaydı olabilir.
+- Bir veteriner birden fazla hizmet sunabilir.
+- Veteriner ve hizmet arasındaki çoktan çoğa ilişki VeterinerHizmet tablosu ile yönetilmektedir.
+- Veterinerlerin haftalık müsaitlik bilgileri ayrı bir tabloda tutulmaktadır.
+- Bir randevu en fazla bir muayene kaydı ile ilişkilendirilebilir.
+- Klinik çalışma saatleri merkezi olarak yönetilmektedir.
+- Birleşik anahtarlar ve benzersiz indeksler ile veri bütünlüğü desteklenmektedir.
+
