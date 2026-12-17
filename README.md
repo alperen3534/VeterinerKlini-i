@@ -1,29 +1,220 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-## Projenin Amacı
-Web Programlama dersi kapsamında veteriner kliniklerinin hasta,
-randevu ve veteriner işlemlerini yönetebileceği bir web uygulaması
-geliştirilmesi amaçlanmaktadır.
+## 1. Proje Bilgileri
 
-## Kullanılacak Teknolojiler
+- Geliştirici: Yusuf Alperen Sekitaş
+- Üniversite: Sakarya Üniversitesi
+- Bölüm: Bilişim Sistemleri Mühendisliği
+- Ders: Web Programlama
+
+## 2. Projenin Amacı
+
+Bu proje, veteriner kliniklerinin günlük iş süreçlerini dijital
+ortamda yönetebilmesi amacıyla geliştirilmiştir.
+
+Sistem; evcil hayvan sahiplerinin randevu oluşturmasını,
+veterinerlerin hasta kayıtlarını takip etmesini ve yöneticilerin
+klinik işlemlerini merkezi bir sistem üzerinden yönetmesini sağlar.
+
+## 3. Kullanılan Teknolojiler
+
 - ASP.NET Core MVC (.NET 10)
 - C#
 - Entity Framework Core
 - SQLite
 - ASP.NET Core Identity
+- LINQ
+- Razor View Engine
+- HTML, CSS ve JavaScript
 - Bootstrap 5
 - REST API
-- MCP
+- Model Context Protocol (MCP)
+- Git ve GitHub
 
-## Planlanan Özellikler
+## 4. Projenin Temel Özellikleri
+
 - Kullanıcı kayıt ve giriş işlemleri
-- Rol bazlı yetkilendirme
-- Veteriner ve hizmet yönetimi
-- Evcil hayvan kayıtları
+- Rol bazlı kimlik doğrulama ve yetkilendirme
+- Veteriner yönetimi
+- Hizmet yönetimi
+- Klinik çalışma saatlerinin yönetimi
+- Veteriner müsaitlik planlaması
+- Evcil hayvan kayıtları ve kilo bilgisi
 - Randevu oluşturma ve takip
-- Aşı ve muayene kayıtları
-- REST API ve MCP entegrasyonu
+- Randevu çakışma kontrolü
+- Randevu onay işlemleri
+- Randevu ücretlerinin takibi
+- Aşı geçmişinin yönetimi
+- Muayene kayıtlarının yönetimi
+- REST API üzerinden veri erişimi
+- LINQ ile hizmet bazlı raporlama
+- MCP araçları üzerinden klinik işlemleri
 
-## Proje Durumu
-Geliştirme aşamasındadır.
+## 5. Kullanıcı Rolleri
+
+### Admin
+
+Klinik yönetimi, veteriner ve hizmet kayıtları ile yönetimsel
+işlemlerden sorumludur.
+
+### Veteriner
+
+Veteriner hesabı üzerinden çalışma planı, randevu ve hasta
+takibiyle ilgili işlemleri gerçekleştirir.
+
+### Üye
+
+Evcil hayvanlarını sisteme kaydedebilir, randevu oluşturabilir
+ve yetkisi dahilindeki hayvan kayıtlarını görüntüleyebilir.
+
+Kimlik doğrulama ve rol bazlı yetkilendirme işlemlerinde
+ASP.NET Core Identity kullanılmıştır.
+
+## 6. Proje Mimarisi
+
+Proje MVC (Model-View-Controller) mimarisine uygun olarak
+geliştirilmiştir.
+
+| Klasör | Görevi |
+| --- | --- |
+| Models | Veri modelleri, ViewModel ve DTO sınıfları |
+| Views | Kullanıcı arayüzleri ve Razor sayfaları |
+| Controllers | Kullanıcı istekleri ve uygulama işlemleri |
+| Data | Veritabanı bağlantısı ve rol tanımlamaları |
+| Services | Ortak iş mantığı ve sorgu işlemleri |
+| Mcp | Model Context Protocol araçları |
+| Migrations | Veritabanı şema değişiklikleri |
+| wwwroot | CSS, JavaScript ve statik dosyalar |
+
+### Servis Katmanı
+
+Tekrarlanan kodları azaltmak ve uygulamanın bakımını
+kolaylaştırmak amacıyla ortak servis katmanı oluşturulmuştur.
+
+- KlinikSorguServisi: Hizmet, müsaitlik ve aşı geçmişi sorguları.
+- RandevuServisi: Randevu oluşturma işlemlerindeki ortak iş mantığı.
+
+DTO sınıfları kullanılarak API üzerinden döndürülen veriler
+düzenlenmiş ve gereksiz model verilerinin aktarılması azaltılmıştır.
+
+## 7. Veritabanı Tasarımı
+
+Veritabanı işlemleri Entity Framework Core ve SQLite
+kullanılarak gerçekleştirilmiştir.
+
+ApplicationDbContext sınıfı IdentityDbContext üzerinden
+türetilmiştir.
+
+Temel veri modelleri:
+
+| Model | Açıklama |
+| --- | --- |
+| EvcilHayvan | Evcil hayvan bilgileri |
+| Veteriner | Veteriner bilgileri |
+| Hizmet | Klinik tarafından sunulan hizmetler |
+| VeterinerHizmet | Veteriner ve hizmet eşleştirmeleri |
+| VeterinerMusaitlik | Veteriner çalışma planları |
+| KlinikCalismaSaati | Kliniğin haftalık çalışma saatleri |
+| Randevu | Randevu bilgileri ve durumları |
+| AsiKaydi | Hayvanların aşı kayıtları |
+| MuayeneKaydi | Hayvanların muayene kayıtları |
+
+Veritabanı şeması migration dosyaları aracılığıyla yönetilmektedir.
+
+Klinik çalışma saatleri başlangıç verisi olarak hafta içi
+09.00-18.00 şeklinde tanımlanmıştır.
+
+## 8. REST API
+
+KlinikApiController sınıfı üzerinden REST API servisleri
+sunulmaktadır.
+
+| HTTP | Endpoint | Açıklama |
+| --- | --- | --- |
+| GET | /api/hizmetler | Klinik hizmetlerini listeler |
+| GET | /api/veterinerler | Veterinerleri listeler ve hizmete göre filtreler |
+| GET | /api/musaitlik | Hizmet ve tarihe göre müsaitlik sorgular |
+| GET | /api/hayvanlar/{id}/asilar | Yetki dahilinde aşı geçmişini getirir |
+| GET | /api/raporlar/hizmetler | Admin için hizmet bazlı rapor oluşturur |
+
+### LINQ Kullanımı
+
+Verilerin filtrelenmesi, sıralanması, gruplandırılması
+ve raporlanmasında LINQ kullanılmıştır.
+
+Kullanılan temel LINQ metotları:
+
+- Where
+- Any
+- Select
+- OrderBy
+- GroupBy
+- Count
+- Sum
+
+Hizmet bazlı raporlarda toplam randevu sayısı,
+tamamlanan randevu sayısı, tamamlanan randevuların toplam
+ücreti ve ücret bilgisi eksik tamamlanmış kayıtlar hesaplanmaktadır.
+
+## 9. MCP Entegrasyonu
+
+Model Context Protocol entegrasyonu ile klinik işlemlerinin
+MCP uyumlu istemciler tarafından kullanılabilmesi sağlanmıştır.
+
+KlinikMcpTools sınıfında dört araç tanımlanmıştır.
+
+| MCP Aracı | Görevi |
+| --- | --- |
+| hizmetleri_listele | Klinik hizmetlerini listeler |
+| uygun_saatleri_listele | Hizmet ve tarihe göre uygun saatleri listeler |
+| asi_takvimi | Yetkili kullanıcının hayvan aşı geçmişini gösterir |
+| randevu_olustur | Üyenin kendi hayvanı için randevu oluşturmasını sağlar |
+
+Aşı geçmişi sorgulamasında kullanıcı kimliği kontrol edilir.
+
+Randevu oluşturma aracında üye rolü, kullanıcı kimliği,
+tarih formatı ve kullanıcı onayı kontrol edilmektedir.
+
+REST API ve MCP tarafında ortak servislerin kullanılmasıyla
+kod tekrarı azaltılmıştır.
+
+## 10. Kurulum ve Çalıştırma
+
+Projenin çalıştırılması için .NET 10 SDK gereklidir.
+
+Proje klasöründe aşağıdaki komutlar çalıştırılır:
+
+    dotnet restore
+    dotnet build
+    dotnet ef database update
+    dotnet run
+
+Migration komutu için dotnet-ef aracının kurulu olması gerekir.
+
+Uygulamanın erişim adresi terminal çıktısında gösterilir.
+Yerel geliştirme ortamında kullanılan adres:
+
+    http://localhost:5149
+
+## 11. Güvenlik
+
+- ASP.NET Core Identity ile kimlik doğrulama
+- Rol bazlı erişim kontrolü
+- Yetki gerektiren API işlemlerinin korunması
+- MCP araçlarında kullanıcı ve rol kontrolleri
+- Randevu oluşturma işleminde kullanıcı onayı
+- Form ve tarih bilgilerinin doğrulanması
+
+## 12. Sonuç
+
+Veteriner kliniğinin randevu, hasta takibi, hizmet yönetimi
+ve veteriner planlaması gibi temel süreçlerini tek bir
+uygulama üzerinden yönetebilen bir sistem geliştirilmiştir.
+
+MVC mimarisi, Entity Framework Core, Identity, REST API
+ve MCP teknolojileri bir arada kullanılmıştır.
+
+Ortak servis katmanı ve DTO yapıları ile kod tekrarının
+azaltılması ve sürdürülebilir bir uygulama yapısı
+oluşturulmuştur.
 
