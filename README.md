@@ -6,6 +6,9 @@
 - Üniversite: Sakarya Üniversitesi
 - Bölüm: Bilişim Sistemleri Mühendisliği
 - Ders: Web Programlama
+- Öğrenci Numarası: B241200050
+- Ders Grubu: A
+- GitHub: https://github.com/alperen3534/VeterinerKlini-i
 
 ## 2. Projenin Amacı
 
@@ -338,4 +341,76 @@ erDiagram
 - Bir randevu en fazla bir muayene kaydı ile ilişkilendirilebilir.
 - Klinik çalışma saatleri merkezi olarak yönetilmektedir.
 - Birleşik anahtarlar ve benzersiz indeksler ile veri bütünlüğü desteklenmektedir.
+
+
+
+## 14. REST API İstek ve Cevap Örneği
+
+Örnek istek:
+
+    GET http://localhost:5149/api/hizmetler
+
+Örnek cevap (HTTP 200):
+
+    [{"id":3,"ad":"genel muayene","sureDakika":30,"ucret":500}]
+
+Müsaitlik sorgusu:
+
+    GET /api/musaitlik?hizmetId=3&tarih=2026-12-24
+
+## 15. Yönetici Hesabı ve MCP Bağlantısı
+
+- Yönetici: B241200050@sakarya.edu.tr
+- Şifre: Ödev yönergesinde belirtilen şifre
+- MCP adresi: http://localhost:5149/mcp
+- Bağlantı türü: Streamable HTTP
+- Test istemcisi: MCP Inspector
+
+
+## 16. Uygulama ve Test Ekran Görüntüleri
+
+
+![Screenshot 2026-12-18 133007](docs/screenshots/Screenshot%202026-12-18%20133007.png)
+
+
+![Screenshot 2026-12-18 133036](docs/screenshots/Screenshot%202026-12-18%20133036.png)
+
+
+![Screenshot 2026-12-18 133053](docs/screenshots/Screenshot%202026-12-18%20133053.png)
+
+
+![Screenshot 2026-12-18 133137](docs/screenshots/Screenshot%202026-12-18%20133137.png)
+
+
+![Screenshot 2026-12-18 133153](docs/screenshots/Screenshot%202026-12-18%20133153.png)
+
+
+![Screenshot 2026-12-18 133210](docs/screenshots/Screenshot%202026-12-18%20133210.png)
+
+
+![Screenshot 2026-12-18 133225](docs/screenshots/Screenshot%202026-12-18%20133225.png)
+
+
+![Screenshot 2026-12-18 133243](docs/screenshots/Screenshot%202026-12-18%20133243.png)
+
+
+![Screenshot 2026-12-18 133302](docs/screenshots/Screenshot%202026-12-18%20133302.png)
+
+
+![Screenshot 2026-12-18 133404](docs/screenshots/Screenshot%202026-12-18%20133404.png)
+
+
+![Screenshot 2026-12-18 133427](docs/screenshots/Screenshot%202026-12-18%20133427.png)
+
+
+![Screenshot 2026-12-18 140443](docs/screenshots/Screenshot%202026-12-18%20140443.png)
+
+
+![Screenshot 2026-12-18 140839](docs/screenshots/Screenshot%202026-12-18%20140839.png)
+
+
+![Screenshot 2026-12-18 141059](docs/screenshots/Screenshot%202026-12-18%20141059.png)
+
+
+![Screenshot 2026-12-18 141240](docs/screenshots/Screenshot%202026-12-18%20141240.png)
 
